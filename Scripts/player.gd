@@ -16,7 +16,7 @@ signal lower_sword
 @export var dash_intesity = 15
 @export var dash_length = 0.5
 @export var maxHealth = 150
-
+@export var float_speed = 0.2
 @onready var hands := $Pivot/Bobber/Camera3D/SubViewportContainer/SubViewport/HandsCamera
 @onready var head := $Pivot
 @onready var bobber := $Pivot/Bobber
@@ -82,7 +82,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	
 	#handle swing	
-	if event.is_action_pressed("Action") and dashing == 0 and !is_on_floor():
+	if event.is_action_pressed("Action") and dashing == 0:
 		if event.double_click:
 			dash()
 	if(event.is_action_pressed("Action")) and dashing != 1:
@@ -102,11 +102,12 @@ func _physics_process(delta: float) -> void:
 	# Add the gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
-	else:
+	elif  (dash_time / dash_length) < 0.95: #check if dash is not recent so that you can dash off the ground
 		if dashing == 1:
 			lower_sword.emit()
 		if dashing != 0:
 			dashing = 0
+			velocity = Vector3.ZERO
 	
 	#checks hitbox for dash
 	if dashing == 1:
@@ -159,15 +160,18 @@ func _physics_process(delta: float) -> void:
 			stopped = false
 			#velocity.x += direction.x * air_speed      
 			#velocity.z += direction.z * air_speed 
-		if dash_time > 0:
-			if dash_time == dash_length:
-				var ray_direction = (ray_cast.to_global(ray_cast.target_position) - ray_cast.global_position).normalized()
-				velocity = ray_direction * dash_intesity
-			dash_time -= delta
-		elif dashing == 1:
-			lower_sword.emit()
-			dashing = -1
 	
+	if dash_time > 0:
+		if dash_time == dash_length:
+			var ray_direction = (ray_cast.to_global(ray_cast.target_position) - ray_cast.global_position).normalized()
+			velocity = ray_direction * dash_intesity
+		dash_time -= delta
+	elif dashing == 1:
+		lower_sword.emit()
+		dashing = -1
+	
+	if Input.is_action_pressed("Float") and dashing != 1:
+		velocity.y += float_speed
 	
 	move_and_slide()
 	

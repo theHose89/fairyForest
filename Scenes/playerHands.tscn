@@ -516,6 +516,7 @@ amount = 800
 lifetime = 0.5
 randomness = 1.0
 transform_align = 1
+transform_align_channel_filter = 1
 process_material = ExtResource("2_8hljd")
 draw_pass_1 = ExtResource("2_43yhm")
 
