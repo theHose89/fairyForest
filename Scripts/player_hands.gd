@@ -1,8 +1,10 @@
 extends Camera3D
 
-@export var bob_speed = 10
-@export var bob_intensity = 0.02
-@export var bob_hand_intensity = 0.01
+@export var bob_speed := 10
+@export var bob_intensity := 0.02
+@export var bob_hand_intensity := 0.01
+@export var propeller_blade_speed := 20
+@export var propeller_crank_speed := 0.2
 
 var bob_vector = Vector2.ZERO
 var bob_index = 0.0
@@ -11,13 +13,17 @@ var reel_up = false
 @onready var hands = $Hands
 @onready var sword_animation_player: AnimationPlayer = $Hands/Sword/AnimationPlayer
 @onready var reel_animation_player: AnimationPlayer = $Hands/Reel/AnimationPlayer
-@onready var player = get_tree().current_scene.get_node("Player")
-@onready var playerBobber = get_tree().current_scene.get_node("Player/Pivot/Bobber")
+@onready var propeller_animation_player: AnimationPlayer = $Hands/Propeller/AnimationPlayer
+@onready var player = get_tree().current_scene.get_node("SubViewport/Player")
+@onready var playerBobber = get_tree().current_scene.get_node("SubViewport/Player/Pivot/Bobber")
 @onready var reel = $Hands/Reel
-@onready var reel_orgin = get_tree().current_scene.get_node("Player/reel_orgin")
-@onready var reel_point = get_tree().current_scene.get_node("Player/reel_orgin/reeling_point")
+@onready var reel_orgin = get_tree().current_scene.get_node("SubViewport/Player/reel_orgin")
+@onready var reel_point = get_tree().current_scene.get_node("SubViewport/Player/reel_orgin/reeling_point")
 @onready var chain = player.get_node("Pivot/Bobber/Camera3D/SubViewportContainer/SubViewport/HandsCamera/Hands/Reel/chain")
-
+@onready var sword := $Hands/Sword/sword_mesh
+@onready var propeller := $Hands/Propeller/propeller
+@onready var propellerBlades := $Hands/Propeller/propeller/blades
+@onready var propellerCrank := $Hands/Propeller/propeller/Pivot
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -27,6 +33,8 @@ func _ready() -> void:
 	player.player_dashed.connect(_sword_lunge)
 	player.return_sword.connect(_reset_sword)
 	player.lower_sword.connect(_lower_sword)
+	player.raise_sword.connect(_raise_sword)
+	player.raise_propeller.connect(_raise_propeller)
 	chain.hide()
 	top_level = true
 
@@ -41,7 +49,13 @@ func _process(delta: float) -> void:
 	
 	if reel_up:
 		update_chain(reel_point.global_position, player.grappel_point)
-		
+	
+	if player.propeller_blowing == true:
+		propellerBlades.rotate_z(propeller_blade_speed)
+		propellerCrank.rotate_z(-propeller_crank_speed)
+	if player.propeller_floating == true:
+		propellerBlades.rotate_z(-propeller_blade_speed)
+		propellerCrank.rotate_z(propeller_crank_speed)
 	#print(reel_point.position)
 	#if !player.is_moving || !player.is_on_floor():
 		#reel_point.position.x = lerp(reel_point.position.x, reel_orgin.position.x, delta*5)
@@ -108,3 +122,13 @@ func _reset_sword():
 	
 func _lower_sword():
 	sword_animation_player.play("Lower")
+
+func _raise_sword():
+	sword.show()
+	sword_animation_player.play("Raise")
+	propeller.hide()
+
+func _raise_propeller():
+	propeller.show()
+	propeller_animation_player.play("Raise")
+	sword.hide()

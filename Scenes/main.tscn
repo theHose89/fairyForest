@@ -1,10 +1,11 @@
 [gd_scene format=4 uid="uid://bivkkghi2q2l1"]
 
-[ext_resource type="Shader" uid="uid://c83g8cyrr5by1" path="res://Assets/Shaders/crt.gdshader" id="1_hptm8"]
+[ext_resource type="Shader" uid="uid://dg25gtgjh1ken" path="res://Assets/Shaders/overlay.gdshader" id="1_6iyac"]
 [ext_resource type="PackedScene" uid="uid://ckw1j5rm1lukg" path="res://Scenes/player.tscn" id="1_jjgbg"]
 [ext_resource type="PackedScene" uid="uid://bjc71mkwu5ggr" path="res://Scenes/torch.tscn" id="1_ynf5e"]
 [ext_resource type="PackedScene" uid="uid://7ooiqp1ug3vk" path="res://Scenes/goblin.tscn" id="2_344ge"]
 [ext_resource type="Texture2D" uid="uid://b134j4h1dpudf" path="res://Assets/aim.png" id="2_d1ilt"]
+[ext_resource type="Script" uid="uid://b75lewjghp2eh" path="res://Scripts/overlayRect.gd" id="2_fdnlq"]
 [ext_resource type="Script" uid="uid://cwu5cf7a0awcd" path="res://addons/func_godot/src/map/func_godot_map.gd" id="2_jjvhh"]
 [ext_resource type="Resource" uid="uid://bkhxcqsquw1yg" path="res://addons/func_godot/func_godot_default_map_settings.tres" id="3_kry3j"]
 [ext_resource type="Texture2D" uid="uid://cyg2snr1w5xw5" path="res://addons/func_godot/textures/default_texture.png" id="4_21xkr"]
@@ -12,23 +13,18 @@
 [ext_resource type="Material" uid="uid://bxkmpgh56cko" path="res://Assets/textures/TinyRoofs/Roofs_12-256x256.tres" id="6_hptm8"]
 [ext_resource type="PackedScene" uid="uid://doic3qvkoyqph" path="res://Scenes/wisp.tscn" id="7_6bp64"]
 
+[sub_resource type="ViewportTexture" id="ViewportTexture_6iyac"]
+viewport_path = NodePath("SubViewport")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_d1ilt"]
-shader = ExtResource("1_hptm8")
-shader_parameter/resolution = Vector2(320, 180)
-shader_parameter/screen_size = Vector2(1152, 720)
-shader_parameter/scan_line_amount = 0.0
-shader_parameter/warp_amount = 0.10000000475
-shader_parameter/noise_amount = 0.010000000475
-shader_parameter/interference_amount = 0.2000000095
-shader_parameter/grille_amount = 0.0
-shader_parameter/grille_size = 1.0
-shader_parameter/vignette_amount = 0.0
-shader_parameter/vignette_intensity = 0.4
-shader_parameter/aberation_amount = 1.0
-shader_parameter/roll_line_amount = 0.0
-shader_parameter/roll_speed = 1.0
-shader_parameter/scan_line_strength = -8.0
-shader_parameter/pixel_strength = -4.0
+resource_local_to_scene = true
+shader = ExtResource("1_6iyac")
+shader_parameter/tex = SubResource("ViewportTexture_6iyac")
+shader_parameter/mask_type = 0
+shader_parameter/curve = 0.02000000095
+shader_parameter/color_offset = 0.5
+shader_parameter/mask_brightness = 1.0
+shader_parameter/aspect = 1.0
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jjgbg"]
 sky_top_color = Color(0.14769846, 0.18732524, 0.23685187, 1)
@@ -220,9 +216,7 @@ points = PackedVector3Array(-8, 23, 9, -8, 22.5, 9, -18.5, 23, 9, -18.5, 22.5, 9
 
 [node name="Super" type="Node3D" unique_id=1905575064]
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1716479397]
-
-[node name="ColorRect" type="ColorRect" parent="CanvasLayer" unique_id=1294423049]
+[node name="Overlay" type="ColorRect" parent="." unique_id=1294423049]
 material = SubResource("ShaderMaterial_d1ilt")
 anchors_preset = 15
 anchor_right = 1.0
@@ -230,17 +224,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+script = ExtResource("2_fdnlq")
 
-[node name="Sprite2D" type="Sprite2D" parent="CanvasLayer" unique_id=2022917046]
-position = Vector2(575, 328)
-scale = Vector2(0.05, 0.05)
-texture = ExtResource("2_d1ilt")
+[node name="SubViewport" type="SubViewport" parent="." unique_id=578850190]
+size = Vector2i(320, 180)
+size_2d_override = Vector2i(1152, 648)
+size_2d_override_stretch = true
+
+[node name="Player" parent="SubViewport" unique_id=522378305 instance=ExtResource("1_jjgbg")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.87856984, 0)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2044223336]
 environment = SubResource("Environment_8gbba")
-
-[node name="Player" parent="." unique_id=522378305 instance=ExtResource("1_jjgbg")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.87856984, 0)
 
 [node name="Goblin" parent="." unique_id=752149565 instance=ExtResource("2_344ge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.441164, 0.5718614, 0)
@@ -392,3 +387,8 @@ transform = Transform3D(-0.75, 0, -6.556708e-08, 0, 0.75, 0, 6.556708e-08, 0, -0
 
 [node name="entity_4_Torch" parent="FuncGodotMap" unique_id=1070588113 instance=ExtResource("1_ynf5e")]
 transform = Transform3D(-0.75, 0, -6.556708e-08, 0, 0.75, 0, 6.556708e-08, 0, -0.75, -7.75, 16.25, 20.75)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2022917046]
+position = Vector2(575, 328)
+scale = Vector2(0.05, 0.05)
+texture = ExtResource("2_d1ilt")

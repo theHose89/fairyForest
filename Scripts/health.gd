@@ -2,7 +2,7 @@
 class_name HealthComponent
 extends Resource
 
-@export var max_health: float = 100.0
+var max_health: float = 100.0
 var current_health: float
 
 signal health_changed(new_health: float)

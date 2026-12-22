@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 @onready var particles := $GPUParticles3D
-@onready var player := get_tree().current_scene.get_node("Player")
+@onready var player := get_tree().current_scene.get_node("SubViewport/Player")
 @onready var hitbox := $CollisionShape3D
 
 @export var lifetime := 10.0
@@ -34,4 +34,6 @@ func _process(delta: float) -> void:
 func _on_area_3d_body_entered(body: Node3D) -> void:
 	if(body.name == "Player"):
 		player.health.damage(50)
+		queue_free()
+	if !body.name.contains("Wisp"):
 		queue_free()

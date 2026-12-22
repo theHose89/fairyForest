@@ -1,6 +1,6 @@
 extends RigidBody3D
 
-@onready var player = get_tree().current_scene.get_node("Player")
+@onready var player = get_tree().current_scene.get_node("SubViewport/Player")
 @onready var main := get_tree().get_root()
 @onready var wisp_proj = load("res://Scenes/wispProj.tscn")
 
@@ -22,7 +22,7 @@ func _ready() -> void:
 	gravity_scale = 0.0
 	
 	health = HealthComponent.new()
-	health.max_health = 100.0 
+	health.max_health = 50.0 
 	health.init_health()
 	health.died.connect(_on_death)
 	

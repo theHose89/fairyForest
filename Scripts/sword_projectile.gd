@@ -11,7 +11,7 @@ signal sword_recalled
 @export var max_chain_length = 25
 @export var initial_short = 2
 
-@onready var player = get_tree().current_scene.get_node("Player")
+@onready var player = get_tree().current_scene.get_node("SubViewport/Player")
 @onready var playerHands = player.get_node("Pivot/Bobber/Camera3D/SubViewportContainer/SubViewport/HandsCamera")
 @onready var reel = playerHands.get_node("Hands/Reel/woodReel")
 @onready var audio_player = $AudioStreamPlayer3D
