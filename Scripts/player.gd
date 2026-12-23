@@ -64,7 +64,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	#$Pivot/Bobber/Camera3D/SubViewportContainer/SubViewport/HandsCamera.global_transform = camera.global_transform
 	# Add the gravity.w
-	print(dashing) 
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif  (dash_time / dash_length) < 0.95 and !propeller_floating: #check if dash is not recent so that you can dash off the ground
