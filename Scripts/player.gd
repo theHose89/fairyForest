@@ -30,7 +30,6 @@ signal raise_propeller
 @onready var main := get_tree().get_root()
 @onready var sword_hit_box := $"Pivot/SwordHitBox"
 @onready var ray_cast := $Pivot/RayCast3D
-@onready var handheld_torch := $Pivot/Bobber/Camera3D/SubViewportContainer/SubViewport/HandsCamera/Hands/torch/GPUParticles3D
 
 var health: HealthComponent
 var inventory: InventoryComponent
@@ -46,6 +45,8 @@ var grapeling := false
 var floating := 0
 var propeller_blowing := false
 var propeller_floating := false
+var used_lunge := false
+var used_propeller := false
 
 
 
@@ -67,9 +68,11 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	elif  (dash_time / dash_length) < 0.95 and !propeller_floating: #check if dash is not recent so that you can dash off the ground
+		used_lunge = false
+		used_propeller = false
 		if dashing == true:
 			lower_sword.emit()
-			dashing = 0
+			dashing = false
 			velocity = Vector3.ZERO
 	
 	
@@ -77,7 +80,8 @@ func _physics_process(delta: float) -> void:
 	if dashing == true:
 		for body in sword_hit_box.get_overlapping_bodies():
 			if(body.name != "Player") and propeller_floating:
-				dashing = -1
+				dashing = false
+				used_propeller = true
 			if body.is_in_group("Enemy") and !dash_hit.has(body):
 				body.health.damage(100)
 				dash_hit.append(body)
@@ -139,6 +143,11 @@ func _physics_process(delta: float) -> void:
 	elif dashing == true:
 		lower_sword.emit()
 		dashing = false
+		if propeller_floating:
+			used_propeller = true
+			propeller_floating = false
+		else:
+			used_lunge = true
 	
 	if floating == 1:
 		if is_on_floor() or is_on_ceiling() or velocity.y > max_float_speed:
@@ -176,15 +185,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if dashing == true and !propeller_floating:
 		return
 	
-	if event.is_action_pressed("Raise Sword") and inventory.currentWeapon != "sword":
-		inventory.changeWeapon("sword")
-		stop_propeller()
-		raise_sword.emit()
-	
-		
-	if event.is_action_pressed("Raise Propellser") and inventory.currentWeapon != "propeller":
-		inventory.changeWeapon("propeller")
-		raise_propeller.emit()
 	
 	#if event.is_action_pressed("Dash"):
 		#dashing = 1
@@ -205,12 +205,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return_sword.emit()
 		elif inventory.currentWeapon == "propeller":
 			propeller_floating = false
-			dashing = -1
+			dashing = false
+			used_propeller = true
 			dash_time = 0.0
 	
-	#handle swing	
+	#handle main action
 	if event.is_action_pressed("Action") and dashing == false:
-		if event.double_click and inventory.currentWeapon == "sword":
+		if event.double_click and inventory.currentWeapon == "sword" and !used_lunge:
 			dash()
 	if(event.is_action_pressed("Action")) and dashing != true:
 		if inventory.currentWeapon == "sword":
@@ -222,6 +223,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			dash_time = 0.0
 	if event.is_action_released("Action") and inventory.currentWeapon == "propeller":
 		propeller_blowing = false
+	
+	if grapeling:
+		return
+	
+	if event.is_action_pressed("Raise Sword") and inventory.currentWeapon != "sword":
+		inventory.changeWeapon("sword")
+		stop_propeller()
+		raise_sword.emit()
+	
+		
+	if event.is_action_pressed("Raise Propellser") and inventory.currentWeapon != "propeller":
+		inventory.changeWeapon("propeller")
+		raise_propeller.emit()
 
 
 func basic_sword_knockback():
@@ -262,7 +276,7 @@ func sword_swung():
 func propeller_float():
 	propeller_floating = true
 	propeller_blowing = false
-	if dashing == false:
+	if dashing == false  and !used_propeller:
 		dash()
 
 func stop_propeller():
